@@ -1,0 +1,42 @@
+name: Enterprise Deploy Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build with Maven
+        run: mvn clean package
+
+      - name: Zip Infrastructure
+        run: zip -r infra-templates.zip infra/arm/
+
+      - name: Upload to Artifactory
+        run: |
+          # Replace with actual jfrog CLI or curl commands
+          echo "Uploading infra-templates.zip and function.jar to Artifactory..."
+          # jfrog rt u infra-templates.zip company-repo/etl/
+          
+  deploy:
+    needs: build-and-pack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy ARM Templates
+        run: |
+          az deployment group create --resource-group my-rg --template-file infra/arm/main.json

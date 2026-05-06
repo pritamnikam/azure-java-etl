@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "storageAccountName": { "type": "string" },
+    "location": { "type": "string", "defaultValue": "southindia" }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2021-09-01",
+      "name": "[parameters('storageAccountName')]",
+      "location": "[parameters('location')]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": { "accessTier": "Hot", "supportsHttpsTrafficOnly": true },
+      "resources": [
+        {
+          "type": "blobServices/containers",
+          "apiVersion": "2021-09-01",
+          "name": "[concat('default/', 'ingress')]",
+          "dependsOn": [ "[parameters('storageAccountName')]" ]
+        },
+        {
+          "type": "blobServices/containers",
+          "apiVersion": "2021-09-01",
+          "name": "[concat('default/', 'archive')]",
+          "dependsOn": [ "[parameters('storageAccountName')]" ]
+        }
+      ]
+    }
+  ]
+}

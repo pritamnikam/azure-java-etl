@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "functionAppName": { "type": "string" },
+    "storageAccountName": { "type": "string" }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Web/sites",
+      "apiVersion": "2021-03-01",
+      "name": "[parameters('functionAppName')]",
+      "location": "southindia",
+      "kind": "functionapp",
+      "identity": { "type": "SystemAssigned" },
+      "properties": {
+        "siteConfig": {
+          "appSettings": [
+            { "name": "AzureWebJobsStorage__accountName", "value": "[parameters('storageAccountName')]" },
+            { "name": "STORAGE_ACCOUNT_NAME", "value": "[parameters('storageAccountName')]" },
+            { "name": "FUNCTIONS_EXTENSION_VERSION", "value": "~4" },
+            { "name": "FUNCTIONS_WORKER_RUNTIME", "value": "java" },
+            { "name": "INTERNAL_APP_URL", "value": "http://your-internal-app/api/ingest" }
+          ]
+        }
+      }
+    }
+  ]
+}
